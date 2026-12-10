@@ -35,7 +35,7 @@
     "url": "https://www.intrinse.eu/energy.html",
     "priceCurrency": "EUR",
     "price": "44.00",
-    "availability": "https://schema.org/PreOrder",
+    "availability": "https://schema.org/InStock",
     "seller": {
       "@type": "Organization",
       "name": "INTRINSE"
@@ -45,7 +45,6 @@
 </script>
 <!-- Self-hosted fonts (/fonts/) — see consent.js -->
 <script defer src="consent.js"></script>
-<script src="https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js" defer></script>
 <style>
 :root{
   --stone:#d9dadb;
@@ -89,7 +88,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(217,218,219,
 .p-tag{font-size:clamp(19px,2.4vw,27px);font-weight:300;line-height:1.32;margin-top:8px}
 .p-desc{font-size:14.5px;color:var(--ink-soft);line-height:1.9;margin-top:26px;max-width:34ch}
 
-.p-visual{position:relative;max-width:320px;margin:0 auto}
+.p-visual{position:relative;width:100%;max-width:320px;margin:0 auto}
 .p-visual img{position:relative;z-index:1;display:block}
 .p-visual::before{content:"";position:absolute;left:0;right:-15%;top:88%;height:18%;
   background:radial-gradient(ellipse 55% 80% at 78% 30%,rgba(28,28,26,.38) 0%,rgba(28,28,26,.19) 45%,transparent 78%);
@@ -216,14 +215,13 @@ footer::before{content:"";position:absolute;top:-80px;left:0;right:0;height:160p
         <div class="p-vat sr sr-d2">Gemäß § 19 UStG wird keine Umsatzsteuer ausgewiesen.</div>
 
         <div class="cart sr sr-d3">
-          <div id="shopify-buy-mount"></div>
           <div class="qty-stepper" id="fallbackQty">
             <button type="button" id="qtyMinus" disabled aria-label="Menge verringern">&minus;</button>
             <input type="number" id="qtyInput" value="1" min="1" max="99" step="1" inputmode="numeric" disabled aria-label="Menge">
             <button type="button" id="qtyPlus" disabled aria-label="Menge erhöhen">+</button>
           </div>
-          <button id="fallbackBtn" type="button" disabled aria-disabled="true">LAUNCHING SOON.</button>
-          <div id="shopify-status">INTRINSE startet in Kürze. Die erste Charge befindet sich in der finalen Produktion.</div>
+          <button id="fallbackBtn" type="button" disabled aria-disabled="true">CHOOSE ENERGY. <span class="arw">&rarr;</span></button>
+          <div id="shopify-status"></div>
         </div>
 
         <div class="p-ship sr sr-d3"><span>—</span><span>Kostenfreier Versand • 1–3 Werktage</span></div>
@@ -335,16 +333,13 @@ footer::before{content:"";position:absolute;top:-80px;left:0;right:0;height:160p
 </footer>
 
 <script>
-// Pre-launch: product is visible, purchase is disabled. Flip to false at launch
-// to restore the Shopify Buy Button and the cart fallback.
-const PRE_LAUNCH = true;
+// Pre-launch: product is visible, purchase is disabled. When false, the
+// quantity stepper + button send the visitor straight to the Shopify checkout
+// via a cart permalink (shop.intrinse.eu/cart/<variant>:<qty>).
+const PRE_LAUNCH = false;
 
 const SHOPIFY = {
   domain: 'shop.intrinse.eu',
-  storefrontAccessToken: '3e9907adf5b7ca01d749cca63dbed4c6',
-  products: {
-    ENERGY: '10310119686473'
-  },
   variants: {
     ENERGY: '54898857640265'
   }
@@ -404,39 +399,6 @@ if (!PRE_LAUNCH) {
     window.location.href = `https://${SHOPIFY.domain}/cart/${id}:${qty}`;
   };
 }
-
-window.addEventListener('load', () => {
-  if (PRE_LAUNCH || !window.ShopifyBuy || SHOPIFY.storefrontAccessToken.startsWith('YOUR_')) return;
-  const client = ShopifyBuy.buildClient({domain: SHOPIFY.domain, storefrontAccessToken: SHOPIFY.storefrontAccessToken});
-  ShopifyBuy.UI.onReady(client).then(ui => {
-    const mount = document.getElementById('shopify-buy-mount');
-    ui.createComponent('product', {
-      id: SHOPIFY.products.ENERGY,
-      node: mount,
-      options: {
-        product:{contents:{img:false,title:false,price:false,quantity:true,quantityIncrement:true,quantityDecrement:true},text:{button:'CHOOSE ENERGY.'}},
-        cart:{text:{title:'CART',button:'CHECKOUT'}}
-      }
-    });
-    // The widget's iframe is inserted immediately regardless of whether the
-    // underlying product fetch succeeds, so only hide the fallback once the
-    // iframe has actually rendered real content — otherwise a failed fetch
-    // (e.g. invalid token) would hide the only working way to buy.
-    let attempts = 0;
-    const check = setInterval(() => {
-      attempts++;
-      const iframe = mount.querySelector('iframe');
-      const rendered = iframe && iframe.contentDocument && iframe.contentDocument.body && iframe.contentDocument.body.childElementCount > 0;
-      if (rendered) {
-        document.getElementById('fallbackBtn').style.setProperty('display', 'none', 'important');
-        document.getElementById('fallbackQty').style.setProperty('display', 'none', 'important');
-        clearInterval(check);
-      } else if (attempts > 20) {
-        clearInterval(check);
-      }
-    }, 250);
-  });
-});
 </script>
 
 <div id="consent-banner" class="consent-banner" hidden role="dialog" aria-live="polite" aria-label="Cookie-Einstellungen">
