@@ -23,6 +23,7 @@
   "@context": "https://schema.org",
   "@type": "Product",
   "name": "INTRINSE ENERGY",
+  "sku": "INTRINSE-ENERGY-475",
   "brand": {
     "@type": "Brand",
     "name": "INTRINSE"
@@ -33,8 +34,21 @@
   "offers": {
     "@type": "Offer",
     "url": "https://www.intrinse.eu/energy.html",
-    "priceCurrency": "EUR",
-    "price": "44.00",
+    "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "44.00",
+      "priceCurrency": "EUR",
+      "referenceQuantity": {
+        "@type": "QuantitativeValue",
+        "value": "475",
+        "unitCode": "GRM",
+        "valueReference": {
+          "@type": "QuantitativeValue",
+          "value": "1",
+          "unitCode": "KGM"
+        }
+      }
+    },
     "availability": "https://schema.org/InStock",
     "seller": {
       "@type": "Organization",
